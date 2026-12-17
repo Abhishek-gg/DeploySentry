@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./config/database": "./src/config/database.js",
+    "./config/env": "./src/config/env.js",
+    "./health-check": "./src/services/healthCheckExecutor.js",
+    "./models/service": "./src/models/Service.js"
+  },
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",

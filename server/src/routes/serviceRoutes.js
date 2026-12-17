@@ -1,5 +1,6 @@
 ﻿import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate.js';
+import { triggerServiceCheck } from '../controllers/healthCheckController.js';
 import {
   createService,
   deleteService,
@@ -11,9 +12,11 @@ import {
 const router = Router();
 router.use(authenticate);
 router.post('/', createService);
+router.post('/:id/check', triggerServiceCheck);
 router.get('/', listServices);
 router.get('/:id', getService);
 router.put('/:id', updateService);
 router.delete('/:id', deleteService);
 
 export default router;
+

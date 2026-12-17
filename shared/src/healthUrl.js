@@ -19,8 +19,8 @@ function isBlockedIpv4(address) {
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 0 && c === 0) ||
-    (a === 192 && b === 0 && c === 2) ||
+    (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+    (a === 192 && b === 88 && c === 99) ||
     (a === 192 && b === 168) ||
     (a === 198 && (b === 18 || b === 19)) ||
     (a === 198 && b === 51 && c === 100) ||
@@ -50,31 +50,32 @@ function ipv6ToBigInt(address) {
   return groups.reduce((result, group) => (result << 16n) | BigInt(`0x${group}`), 0n);
 }
 
-function isBlockedIpv6(address) {
+function hasIpv6Prefix(value, network, bits) {
+  return value >> BigInt(128 - bits) === network >> BigInt(128 - bits);
+}
+
+export function isPublicAddress(address) {
+  const family = isIP(address);
+  if (family === 4) return !isBlockedIpv4(address);
+  if (family !== 6) return false;
+
   const value = ipv6ToBigInt(address);
-  if (value === null) return true;
+  if (value === null) return false;
 
-  if (value === 0n || value === 1n) return true;
-
-  const prefixMatches = (network, bits) => value >> BigInt(128 - bits) === network >> BigInt(128 - bits);
+  // Only global unicast space is eligible; exclude transition and documentation ranges.
+  if (!hasIpv6Prefix(value, 0x20000000000000000000000000000000n, 3)) return false;
   if (
-    prefixMatches(0xfc000000000000000000000000000000n, 7) ||
-    prefixMatches(0xfe800000000000000000000000000000n, 10) ||
-    prefixMatches(0xff000000000000000000000000000000n, 8) ||
-    prefixMatches(0x20010db8000000000000000000000000n, 32)
-  ) return true;
-
-  const mappedPrefix = 0xffffn;
-  if (value >> 32n === mappedPrefix) {
-    const ipv4 = [24n, 16n, 8n, 0n].map((shift) => Number((value >> shift) & 255n)).join('.');
-    return isBlockedIpv4(ipv4);
-  }
-  return false;
+    hasIpv6Prefix(value, 0x20010000000000000000000000000000n, 23) ||
+    hasIpv6Prefix(value, 0x20010db8000000000000000000000000n, 32) ||
+    hasIpv6Prefix(value, 0x20020000000000000000000000000000n, 16) ||
+    hasIpv6Prefix(value, 0x20010000000000000000000000000000n, 32)
+  ) return false;
+  return true;
 }
 
 /**
  * Syntactic and literal-address filtering for health-check URLs.
- * DNS answers must be checked again by the executor before connecting.
+ * DNS answers must also be checked by the executor before connecting.
  */
 export function isSafeHealthUrl(value) {
   let url;
@@ -95,7 +96,6 @@ export function isSafeHealthUrl(value) {
   ) return false;
 
   const addressType = isIP(hostname);
-  if (addressType === 4) return !isBlockedIpv4(hostname);
-  if (addressType === 6) return !isBlockedIpv6(hostname);
+  if (addressType) return isPublicAddress(hostname);
   return true;
 }
