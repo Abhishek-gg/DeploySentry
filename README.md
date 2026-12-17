@@ -60,3 +60,7 @@ Run all workspace tests and build the production client:
 npm test --workspaces --if-present
 npm run build --workspace=client
 ```
+
+## Continuous integration
+
+GitHub Actions runs on every branch push and on pull requests targeting `main`. The workflow uses Node.js 22 with npm caching, installs from the lockfile using `npm ci`, runs all workspace tests, builds the production client, and validates the Compose configuration with `docker compose config --quiet`. CI does not start containers or require application secrets; it uses the non-secret `.env.example` only to satisfy Compose's environment-file requirement.
