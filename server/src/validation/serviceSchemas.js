@@ -26,3 +26,7 @@ export const updateServiceSchema = z.object({
 export const serviceIdSchema = z.object({
   id: z.string().regex(/^[\da-f]{24}$/i, 'Invalid service ID')
 });
+
+export const healthCheckHistoryQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50)
+}).strict();

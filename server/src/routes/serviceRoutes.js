@@ -1,6 +1,6 @@
 ﻿import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate.js';
-import { triggerServiceCheck } from '../controllers/healthCheckController.js';
+import { listServiceHealthChecks, triggerServiceCheck } from '../controllers/healthCheckController.js';
 import { listServiceIncidents } from '../controllers/incidentController.js';
 import { listServiceDeployments } from '../controllers/deploymentController.js';
 import {
@@ -15,6 +15,7 @@ const router = Router();
 router.use(authenticate);
 router.post('/', createService);
 router.post('/:id/check', triggerServiceCheck);
+router.get('/:id/checks', listServiceHealthChecks);
 router.get('/:id/incidents', listServiceIncidents);
 router.get('/:id/deployments', listServiceDeployments);
 router.get('/', listServices);

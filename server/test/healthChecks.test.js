@@ -193,6 +193,17 @@ test('manual checks are authenticated and enforce service ownership', async () =
   assert.equal(own.status, 200);
   assert.equal((await own.json()).healthCheck.status, 'DOWN');
 
+  const history = await fetch(`${baseUrl}/api/services/${ownerService._id}/checks`, {
+    headers: { authorization: `Bearer ${ownerToken}` }
+  });
+  assert.equal(history.status, 200);
+  assert.ok((await history.json()).healthChecks.length >= 1);
+
+  const foreignHistory = await fetch(`${baseUrl}/api/services/${otherService._id}/checks`, {
+    headers: { authorization: `Bearer ${ownerToken}` }
+  });
+  assert.equal(foreignHistory.status, 404);
+
   const foreign = await fetch(`${baseUrl}/api/services/${otherService._id}/check`, {
     method: 'POST',
     headers: { authorization: `Bearer ${ownerToken}` }
