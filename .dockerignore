@@ -1,0 +1,24 @@
+# Dependencies and package manager state
+node_modules/
+**/node_modules/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build and test output
+**/dist/
+**/build/
+**/coverage/
+
+# Git, IDE, OS and logs
+.git/
+.gitignore
+**/.DS_Store
+**/Thumbs.db
+**/*.log
+npm-debug.log*

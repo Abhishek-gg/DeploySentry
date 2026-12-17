@@ -1,27 +1,62 @@
-
 # DeploySentry
 
-Deployment Monitoring & Incident Intelligence Platform
+DeploySentry monitors registered services, records deployments, and manages incidents based on scheduled health checks.
 
-DeploySentry is a MERN-based application that monitors registered services, detects failures through scheduled health checks, tracks deployments, and automatically manages incidents.
+## Docker evaluation environment
 
-## Planned Features
+Requirements: Docker Engine/Desktop with the Docker Compose plugin.
 
-- User authentication
-- Service registration and management
-- Scheduled health monitoring
-- Automatic incident detection and resolution
-- Deployment tracking
-- Recent deployment correlation
-- Uptime and response-time analytics
-- Docker-based development environment
-- Automated testing and CI
+1. Create the root environment file from the safe template and replace `JWT_SECRET` with a strong private value:
 
-## Technology Stack
+   ```sh
+   cp .env.example .env
+   ```
 
-- MongoDB
-- Express.js
-- React.js
-- Node.js
-- Docker
-- GitHub Actions
+   PowerShell equivalent: `Copy-Item .env.example .env`. Do not commit `.env`.
+
+2. Build and start MongoDB, the API, monitoring worker, and production frontend:
+
+   ```sh
+   docker compose up --build -d
+   ```
+
+3. Open the dashboard at <http://localhost:8080>. The frontend's Nginx server proxies `/api` requests to the API container. The API is also available at <http://localhost:5000/api/health>.
+
+4. Check container health and logs:
+
+   ```sh
+   docker compose ps
+   docker compose logs -f api worker
+   ```
+
+5. Stop the application while retaining MongoDB data:
+
+   ```sh
+   docker compose down
+   ```
+
+   To remove the database volume as well, run `docker compose down --volumes`.
+
+Compose uses `mongodb://mongodb:27017/deploysentry` for the API and worker. MongoDB data persists in the `mongodb_data` named volume. MongoDB, API, and frontend health checks gate dependent service startup. The worker starts only after MongoDB and the API report healthy.
+
+## Local development
+
+Docker support does not change the existing npm workspace workflow. For local development, keep MongoDB available at the URI in `.env`, then run:
+
+```sh
+npm install
+npm run dev --workspace=server
+npm run dev --workspace=client
+npm run start --workspace=worker
+```
+
+The Vite development server keeps its existing `/api` proxy to `http://localhost:5000`.
+
+## Checks
+
+Run all workspace tests and build the production client:
+
+```sh
+npm test --workspaces --if-present
+npm run build --workspace=client
+```
