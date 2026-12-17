@@ -10,6 +10,8 @@ const [
   { default: Service },
   { default: HealthCheck },
   { default: HealthCheckLock },
+  { default: Incident },
+  { default: ServiceHealthState },
   { runHealthCheck },
   { createAuthToken }
 ] = await Promise.all([
@@ -18,6 +20,8 @@ const [
   import('../src/models/Service.js'),
   import('../src/models/HealthCheck.js'),
   import('../src/models/HealthCheckLock.js'),
+  import('../src/models/Incident.js'),
+  import('../src/models/ServiceHealthState.js'),
   import('../src/services/healthCheckExecutor.js'),
   import('../src/utils/authToken.js')
 ]);
@@ -59,8 +63,11 @@ before(async () => {
 after(async () => {
   if (server?.listening) await new Promise((resolve) => server.close(resolve));
   if (testUserIds.length && mongoose.connection.readyState !== 0) {
-    await HealthCheck.deleteMany({ serviceId: { $in: await Service.find({ userId: { $in: testUserIds } }).distinct('_id') } });
-    await HealthCheckLock.deleteMany({ serviceId: { $in: await Service.find({ userId: { $in: testUserIds } }).distinct('_id') } });
+    const serviceIds = await Service.find({ userId: { $in: testUserIds } }).distinct('_id');
+    await Incident.deleteMany({ serviceId: { $in: serviceIds } });
+    await ServiceHealthState.deleteMany({ serviceId: { $in: serviceIds } });
+    await HealthCheck.deleteMany({ serviceId: { $in: serviceIds } });
+    await HealthCheckLock.deleteMany({ serviceId: { $in: serviceIds } });
     await Service.deleteMany({ userId: { $in: testUserIds } });
     await User.deleteMany({ _id: { $in: testUserIds } });
   }

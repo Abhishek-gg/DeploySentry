@@ -3,6 +3,7 @@
 const healthCheckSchema = new mongoose.Schema(
   {
     serviceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Service', required: true, index: true },
+    sequence: { type: Number, required: true, min: 1 },
     status: { type: String, enum: ['UP', 'DOWN'], required: true },
     statusCode: { type: Number, default: null },
     responseTime: { type: Number, required: true, min: 0 },

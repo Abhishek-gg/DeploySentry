@@ -1,12 +1,14 @@
 ﻿import express from 'express';
 import authRoutes from './routes/authRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
+import incidentRoutes from './routes/incidentRoutes.js';
 
 const app = express();
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', message: 'API is running' });
@@ -24,5 +26,6 @@ app.use((error, _req, res, _next) => {
 });
 
 export default app;
+
 
 

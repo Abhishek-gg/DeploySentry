@@ -7,6 +7,11 @@ import { randomUUID } from 'node:crypto';
 import { isPublicAddress, isSafeHealthUrl } from '@deploysentry/shared/health-url';
 import HealthCheck from '../models/HealthCheck.js';
 import HealthCheckLock from '../models/HealthCheckLock.js';
+import {
+  allocateHealthCheckSequence,
+  initializeIncidentState,
+  processPendingHealthChecks
+} from './incidentProcessor.js';
 
 export const HEALTH_CHECK_TIMEOUT_MS = 8000;
 const LOCK_LEASE_MS = 15000;
@@ -116,6 +121,13 @@ export async function runHealthCheck(service, dependencies = {}) {
   const lockAcquired = await claimLock(serviceId, token, new Date());
   if (!lockAcquired) return { skipped: true, healthCheck: null };
 
+  try {
+    await initializeIncidentState(service);
+  } catch (error) {
+    await releaseLock(serviceId, token);
+    throw error;
+  }
+
   const timeoutMs = dependencies.timeoutMs ?? HEALTH_CHECK_TIMEOUT_MS;
   const resolver = dependencies.resolveAddresses ?? resolveAddresses;
   const requester = dependencies.sendRequest ?? sendRequest;
@@ -166,9 +178,12 @@ export async function runHealthCheck(service, dependencies = {}) {
   }
 
   try {
-    const healthCheck = await HealthCheck.create({ serviceId, ...result });
+    const sequence = await allocateHealthCheckSequence(service);
+    const healthCheck = await HealthCheck.create({ serviceId, sequence, ...result });
+    await processPendingHealthChecks(service);
     return { skipped: false, healthCheck };
   } finally {
     await releaseLock(serviceId, token);
   }
 }
+
