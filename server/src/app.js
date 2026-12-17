@@ -2,6 +2,7 @@
 import authRoutes from './routes/authRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import incidentRoutes from './routes/incidentRoutes.js';
+import deploymentRoutes from './routes/deploymentRoutes.js';
 
 const app = express();
 app.use(express.json());
@@ -9,6 +10,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/incidents', incidentRoutes);
+app.use('/api/deployments', deploymentRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok', message: 'API is running' });

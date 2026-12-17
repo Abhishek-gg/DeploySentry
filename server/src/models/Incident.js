@@ -12,6 +12,7 @@ const incidentSchema = new mongoose.Schema(
     failureCount: { type: Number, required: true, min: 0, default: 0 },
     recoveryCount: { type: Number, required: true, min: 0, default: 0 },
     lastFailureAt: { type: Date, required: true },
+    possibleDeploymentIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Deployment' }],
     lastProcessedCheckId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'HealthCheck',

@@ -1,6 +1,7 @@
 ﻿import Incident from '../models/Incident.js';
 import HealthCheck from '../models/HealthCheck.js';
 import ServiceHealthState from '../models/ServiceHealthState.js';
+import Deployment from '../models/Deployment.js';
 
 const FAILURE_THRESHOLD = 3;
 const RECOVERY_THRESHOLD = 2;
@@ -50,6 +51,13 @@ async function findCurrentIncident(state, serviceId) {
 }
 
 async function openIncident(service, state, check, failureCount) {
+  const correlationWindowStart = new Date(check.checkedAt.getTime() - 30 * 60 * 1000);
+  const recentDeployments = await Deployment.find({
+    serviceId: service._id,
+    userId: service.userId,
+    deployedAt: { $gte: correlationWindowStart, $lte: check.checkedAt }
+  }).select('_id');
+
   try {
     return await Incident.create({
       serviceId: service._id,
@@ -62,6 +70,7 @@ async function openIncident(service, state, check, failureCount) {
       failureCount,
       recoveryCount: 0,
       lastFailureAt: check.checkedAt,
+      possibleDeploymentIds: recentDeployments.map(({ _id }) => _id),
       lastProcessedCheckId: check._id
     });
   } catch (error) {

@@ -2,6 +2,7 @@
 import { authenticate } from '../middleware/authenticate.js';
 import { triggerServiceCheck } from '../controllers/healthCheckController.js';
 import { listServiceIncidents } from '../controllers/incidentController.js';
+import { listServiceDeployments } from '../controllers/deploymentController.js';
 import {
   createService,
   deleteService,
@@ -15,6 +16,7 @@ router.use(authenticate);
 router.post('/', createService);
 router.post('/:id/check', triggerServiceCheck);
 router.get('/:id/incidents', listServiceIncidents);
+router.get('/:id/deployments', listServiceDeployments);
 router.get('/', listServices);
 router.get('/:id', getService);
 router.put('/:id', updateService);
