@@ -2,5 +2,8 @@
   "name": "@deploysentry/shared",
   "version": "1.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    "./health-url": "./src/healthUrl.js"
+  }
 }
