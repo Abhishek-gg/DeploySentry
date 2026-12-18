@@ -206,3 +206,8 @@ On PowerShell, use `Copy-Item .env.example .env` for the copy step.
 - Incident-deployment associations are based only on service and the preceding 30-minute window. They do not establish causality, and deployments recorded after an incident opens are not added.
 - The application provides dashboard visibility, but alert delivery and notification integrations are not implemented.
 - The Compose configuration is intended for local development and evaluation. MongoDB is unauthenticated and published on the host; production use needs private database access, authentication, managed secrets, and an appropriately hardened deployment environment.
+
+## Documentation
+
+- [AI-Assisted Development Report](docs/AI_USAGE_LOG.md) - summarizes the limited Code0 assistance and the subsequent development with OpenAI Codex CLI.
+- [Testing Report](docs/TESTING_REPORT.md) - summarizes automated coverage, manual verification, CI results, and known testing limitations.
