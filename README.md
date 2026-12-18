@@ -38,11 +38,37 @@ Service outages are easy to miss, while release timelines and health signals oft
 
 ```mermaid
 flowchart LR
-    Browser[Developer browser] -->|Dashboard| Frontend[React frontend<br/>Vite in development, Nginx in Compose]
-    Frontend -->|/api requests| API[Express REST API]
-    API <-->|Mongoose| Mongo[(MongoDB)]
-    Worker[Node.js monitoring worker<br/>node-cron scheduler] <-->|Services, checks, incident state| Mongo
-    Worker -->|HTTP(S) health checks| Targets[Registered service endpoints]
+    subgraph Client["User interface"]
+        direction TB
+        Browser["Browser"]
+        Frontend["React frontend<br/>Vite / Nginx"]
+        Browser -->|Dashboard| Frontend
+    end
+
+    subgraph Runtime["DeploySentry processes"]
+        direction TB
+        API["Express API"]
+        Worker["Independent Node.js monitoring worker<br/>node-cron"]
+    end
+
+    Mongo[("MongoDB")]
+    Services["Registered external HTTP(S) endpoints"]
+
+    Frontend -->|"REST requests (/api)"| API
+    API -->|"Mongoose queries and updates"| Mongo
+    Worker -->|"Read active service configuration"| Mongo
+    Mongo -->|"Service configuration"| Worker
+    Worker -->|"Persist health checks and incident state"| Mongo
+    Worker -->|"Scheduled health probes"| Services
+
+    classDef client fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#ecfeff,stroke:#0891b2,color:#164e63
+    classDef database fill:#f0fdf4,stroke:#16a34a,color:#14532d
+    classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+    class Browser,Frontend client
+    class API,Worker backend
+    class Mongo database
+    class Services external
 ```
 
 The npm workspace contains `client`, `server`, `worker`, and `shared`. The worker runs independently from the API and shares server models and health-check processing code.
