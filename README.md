@@ -20,7 +20,7 @@ Requirements: Docker Engine/Desktop with the Docker Compose plugin.
    docker compose up --build -d
    ```
 
-3. Open the dashboard at <http://localhost:8080>. The frontend's Nginx server proxies `/api` requests to the API container. The API is also available at <http://localhost:5000/api/health>.
+3. Open the dashboard at <http://localhost:8097>. The frontend's Nginx server proxies `/api` requests to the API container. The API is also available at <http://localhost:5000/api/health>.
 
 4. Check container health and logs:
 
