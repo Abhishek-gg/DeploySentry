@@ -51,10 +51,10 @@ export default function AuthPage({ mode = 'login' }) {
         <p className="relative text-xs text-slate-600">DeploySentry · deployment monitoring & incident intelligence</p>
       </section>
 
-      <section className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10 sm:px-10">
+      <section className="flex min-h-screen items-start justify-center bg-slate-50 px-5 py-8 sm:items-center sm:px-10 sm:py-10">
         <div className="w-full max-w-[420px]">
           <div className="mb-9 flex items-center gap-3 lg:hidden"><div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400 text-slate-950"><Activity className="h-5 w-5" /></div><span className="text-lg font-extrabold text-slate-950">Deploy<span className="text-cyan-700">Sentry</span></span></div>
-          <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-700">{registering ? 'Create workspace access' : 'Welcome back'}</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{registering ? 'Create your account' : 'Sign in to DeploySentry'}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{registering ? 'Start monitoring service health and deployments.' : 'Your services and incident activity are waiting.'}</p></div>
+          <div className="mb-6 sm:mb-8"><p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-700">{registering ? 'Create workspace access' : 'Welcome back'}</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">{registering ? 'Create your account' : 'Sign in to DeploySentry'}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{registering ? 'Start monitoring service health and deployments.' : 'Your services and incident activity are waiting.'}</p></div>
           {error && <div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-5 text-rose-800">{error}</div>}
           <form onSubmit={submit} className="space-y-4">
             {registering && <label className="block"><span className="mb-1.5 block text-xs font-bold text-slate-700">Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input autoComplete="name" required maxLength={100} name="name" value={form.name} onChange={change} placeholder="Alex Morgan" className="form-input pl-10" /></span></label>}
